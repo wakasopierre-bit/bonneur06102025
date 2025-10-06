@@ -1,0 +1,120 @@
+
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.id }} | Smart Poultry{% endblock %}
+{% block content %}
+
+<section class="section-padding" style="background: var(--warm-white);">
+  <div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/" class="text-decoration-none" style="color: var(--accent-color);">Home</a></li>
+        <li class="breadcrumb-item"><a href="/profile" class="text-decoration-none" style="color: var(--accent-color);">Profile</a></li>
+        <li class="breadcrumb-item active">Order #{{ order.id }}</li>
+      </ol>
+    </nav>
+
+    <!-- Order Details -->
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="card-modern p-4 mb-4">
+          <h2 class="fw-bold mb-4" style="color: var(--primary-color);">
+            <i class="fas fa-receipt me-2"></i>Order #{{ order.id }}
+          </h2>
+          
+          <div class="row g-4 align-items-center">
+            <div class="col-md-3">
+              <img src="/static/images/{{ order.image }}" alt="{{ order.name }}" 
+                   class="img-fluid rounded" style="max-height: 150px; object-fit: cover;">
+            </div>
+            <div class="col-md-9">
+              <h4 class="fw-bold mb-2">{{ order.name }}</h4>
+              <p class="text-muted mb-3">{{ order.description }}</p>
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <strong>Quantity:</strong> {{ order.quantity }}
+                </div>
+                <div class="col-sm-6">
+                  <strong>Total Price:</strong> UGX {{ "{:,.0f}".format(order.total_price) }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-lg-4">
+        <div class="card-modern p-4">
+          <h4 class="fw-bold mb-3" style="color: var(--primary-color);">Order Status</h4>
+          <div class="text-center mb-4">
+            <span class="badge rounded-pill fs-6 px-3 py-2
+              {% if order.status == 'Confirmed' %}bg-info
+              {% elif order.status == 'Processing' %}bg-warning
+              {% elif order.status == 'Shipped' %}bg-primary
+              {% elif order.status == 'Delivered' %}bg-success
+              {% elif order.status == 'Cancelled' %}bg-danger
+              {% endif %}">
+              {{ order.status }}
+            </span>
+          </div>
+          
+          <!-- Order Timeline -->
+          <div class="timeline">
+            <div class="timeline-item {% if order.status in ['Confirmed', 'Processing', 'Shipped', 'Delivered'] %}active{% endif %}">
+              <i class="fas fa-check-circle"></i>
+              <span>Order Confirmed</span>
+            </div>
+            <div class="timeline-item {% if order.status in ['Processing', 'Shipped', 'Delivered'] %}active{% endif %}">
+              <i class="fas fa-cog"></i>
+              <span>Processing</span>
+            </div>
+            <div class="timeline-item {% if order.status in ['Shipped', 'Delivered'] %}active{% endif %}">
+              <i class="fas fa-truck"></i>
+              <span>Shipped</span>
+            </div>
+            <div class="timeline-item {% if order.status == 'Delivered' %}active{% endif %}">
+              <i class="fas fa-box-open"></i>
+              <span>Delivered</span>
+            </div>
+          </div>
+          
+          <div class="mt-4">
+            <a href="/profile" class="btn btn-outline-modern w-100">
+              <i class="fas fa-arrow-left me-2"></i>Back to Orders
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.timeline {
+  position: relative;
+}
+
+.timeline-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+}
+
+.timeline-item.active {
+  opacity: 1;
+}
+
+.timeline-item i {
+  width: 20px;
+  margin-right: 0.75rem;
+  color: var(--primary-color);
+}
+
+.timeline-item.active i {
+  color: var(--accent-color);
+}
+</style>
+
+{% endblock %}

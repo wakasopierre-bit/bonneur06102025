@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Smart Poultry - Premium Farm Products{% endblock %}</title>
+
+  <!-- Bootstrap & Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #003366;
+      /* Professional dark blue */
+      --secondary-color: #00509E;
+      /* Slightly lighter blue */
+      --accent-color: #FF6600;
+      /* Vibrant orange for accents */
+      --text-dark: #333333;
+      /* Dark gray for text */
+      --medium-gray: #CCCCCC;
+      /* Medium gray for borders */
+      --cream: #FFF8DC;
+      /* Cream color */
+      --warm-white: #F8F8F8;
+      /* Warm white */
+      --text-light: #6c757d;
+      /* Light text */
+      --shadow-light: rgba(0, 0, 0, 0.05);
+      --shadow-medium: rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+      color: var(--text-dark);
+      background-color: var(--warm-white);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--primary-color);
+    }
+
+    /* ModernNavbar */
+    .navbar-modern {
+      background-color: var(--primary-color);
+      /* Solid professional dark blue */
+      box-shadow: 0 4px 20px var(--shadow-medium);
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar-brand {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1.8rem;
+      color: white !important;
+      text-decoration: none;
+    }
+
+    .navbar-nav .nav-link {
+      color: white !important;
+      font-weight: 500;
+      margin: 0 0.5rem;
+      padding: 0.5rem 1rem !important;
+      border-radius: 15px;
+      /* Reduced rounding */
+      transition: all 0.3s ease;
+    }
+
+    .navbar-nav .nav-link:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: white !important;
+      transform: translateY(-2px);
+    }
+
+    /* Make auth buttons more visible */
+    .navbar .btn-outline-modern {
+      color: white !important;
+      border-color: white !important;
+      background-color: transparent;
+    }
+
+    .navbar .btn-outline-modern:hover {
+      background-color: white !important;
+      color: var(--primary-color) !important;
+      border-color: white !important;
+    }
+
+    .navbar .btn-primary-modern {
+      background-color: var(--accent-color) !important;
+      border-color: var(--accent-color) !important;
+      color: white !important;
+    }
+
+    .navbar .btn-primary-modern:hover {
+      background-color: #e55a00 !important;
+      border-color: #e55a00 !important;
+      color: white !important;
+    }
+
+    /* Modern Buttons */
+    .btn-primary-modern {
+      background-color: var(--primary-color);
+      /* Solid professional dark blue */
+      border: none;
+      padding: 0.75rem 2rem;
+      border-radius: 8px;
+      /* Consistent with signup */
+      font-weight: 600;
+      color: white;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary-modern:hover {
+      background-color: var(--secondary-color);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px var(--shadow-medium);
+      color: white;
+    }
+
+    .btn-outline-modern {
+      border: 2px solid var(--primary-color);
+      color: var(--primary-color);
+      background: transparent;
+      padding: 0.75rem 2rem;
+      border-radius: 8px;
+      /* Consistent with signup */
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-outline-modern:hover {
+      background: var(--primary-color);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--shadow-light);
+    }
+
+    /* Modern Cards */
+    .card-modern {
+      background: white;
+      border: none;
+      border-radius: 8px;
+      /* Consistent with signup */
+      box-shadow: 0 8px 30px var(--shadow-light);
+      transition: all 0.3s ease;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    .card-modern:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 40px var(--shadow-medium);
+    }
+
+    .card-modern .card-img-top {
+      height: 250px;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .card-modern:hover .card-img-top {
+      transform: scale(1.05);
+    }
+
+    .card-modern .card-body {
+      padding: 2rem;
+    }
+
+    .card-modern .card-title {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      color: var(--primary-color);
+    }
+
+    .card-modern .price {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent-color);
+      margin-bottom: 1rem;
+    }
+
+    /* Alert Styles */
+    .alert-modern {
+      border: none;
+      border-radius: 8px;
+      /* Consistent with signup */
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .alert-success {
+      background-color: var(--accent-color);
+      /* Use accent orange */
+      color: white;
+    }
+
+    .alert-danger {
+      background-color: #dc3545;
+      /* Solid red */
+      color: white;
+    }
+
+    /* User Profile */
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      backdrop-filter: blur(10px);
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid white;
+    }
+
+    /* Footer */
+    .footer-modern {
+      background: var(--primary-color);
+      /* Solid professional dark blue */
+      color: white;
+      padding: 3rem 0 1.5rem;
+      margin-top: auto;
+    }
+
+    .footer-social a {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 1.5rem;
+      margin: 0 0.75rem;
+      transition: all 0.3s ease;
+    }
+
+    .footer-social a:hover {
+      color: var(--success-color);
+      transform: translateY(-2px);
+    }
+
+    /* Utilities */
+    .section-padding {
+      padding: 5rem 0;
+    }
+
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+    }
+
+    /* Shopping Cart Badge */
+    .cart-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #dc3545;
+      /* Red for alert */
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .navbar-brand {
+        font-size: 1.5rem;
+      }
+
+      .section-padding {
+        padding: 3rem 0;
+      }
+
+      .card-modern .card-body {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+  <!-- Modern Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-modern">
+    <div class="container">
+      <a href="/" class="navbar-brand d-flex align-items-center">
+
+        Smart Poultry
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/">
+              <i class="fas fa-home me-1"></i>Home
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#products">
+              <i class="fas fa-box me-1"></i>Products
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/cart" style="position: relative;" class="nav-link">
+              <i class="fas fa-shopping-cart me-1"></i>Cart
+              {% if session.cart %}
+              <span class="cart-badge" id="cartCount">{{ session.cart.values() | sum }}</span>
+              {% else %}
+              <span class="cart-badge" id="cartCount" style="display: none;">0</span>
+              {% endif %}
+            </a>
+          </li>
+          {% if session.user %}
+            {% if session.user.role in ['super_admin', 'admin', 'manager'] %}
+            <li class="nav-item">
+              <a class="nav-link" href="/admin">
+                <i class="fas fa-cog me-1"></i>Admin
+              </a>
+            </li>
+            {% endif %}
+            {% if session.user.role == 'super_admin' %}
+            <li class="nav-item">
+              <a class="nav-link" href="/super-admin">
+                <i class="fas fa-crown me-1"></i>Super Admin
+              </a>
+            </li>
+            {% endif %}
+            {% if session.user.role == 'vendor' %}
+            <li class="nav-item">
+              <a class="nav-link" href="/vendor/dashboard">
+                <i class="fas fa-store me-1"></i>Vendor
+              </a>
+            </li>
+            {% endif %}
+            {% if session.user.role == 'staff' %}
+            <li class="nav-item">
+              <a class="nav-link" href="/staff/dashboard">
+                <i class="fas fa-headset me-1"></i>Staff
+              </a>
+            </li>
+            {% endif %}
+            {% if session.user.role in ['admin', 'super_admin', 'manager'] %}
+            <li class="nav-item">
+              <a class="nav-link" href="/admin/users">
+                <i class="fas fa-users me-1"></i>Users
+              </a>
+            </li>
+            {% endif %}
+          {% endif %}
+        </ul>
+
+        <div class="d-flex align-items-center">
+          {% if session.user %}
+          <div class="user-profile me-3">
+            {% if session.user.picture %}
+            <img src="{{ session.user.picture }}" alt="Avatar" class="user-avatar">
+            {% else %}
+            <i class="fas fa-user-circle" style="font-size: 2rem;"></i>
+            {% endif %}
+            <span class="fw-medium">{{ session.user.name }}</span>
+          </div>
+          <a href="/logout" class="btn btn-outline-modern btn-sm">
+            <i class="fas fa-sign-out-alt me-1"></i>Logout
+          </a>
+          {% else %}
+          <a href="/login" class="btn btn-outline-modern btn-sm me-2">
+            <i class="fas fa-sign-in-alt me-1"></i>Login
+          </a>
+          <a href="/signup" class="btn btn-primary-modern btn-sm">
+            <i class="fas fa-user-plus me-1"></i>Sign Up
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="container mt-3">
+    {% for category, message in messages %}
+    <div
+      class="alert alert-{{ 'success' if category=='success' else 'danger' }} alert-modern alert-dismissible fade show">
+      <i class="fas fa-{{ 'check-circle' if category=='success' else 'exclamation-triangle' }} me-2"></i>
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <!-- Main Content -->
+  <main class="flex-fill">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Modern Footer -->
+  <footer class="footer-modern">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4 mb-4">
+          <h5 class="text-light mb-3">
+            Smart Poultry
+          </h5>
+          <p class="text-light opacity-75">
+            Your trusted partner for premium poultry products, organic solutions, and sustainable farming practices.
+          </p>
+        </div>
+        <div class="col-lg-2 mb-4">
+          <h6 class="text-light mb-3">Quick Links</h6>
+          <ul class="list-unstyled">
+            <li><a href="/" class="text-light opacity-75 text-decoration-none">Home</a></li>
+            <li><a href="#products" class="text-light opacity-75 text-decoration-none">Products</a></li>
+            <li><a href="/cart" class="text-light opacity-75 text-decoration-none">Cart</a></li>
+          </ul>
+        </div>
+        <div class="col-lg-3 mb-4">
+          <h6 class="text-light mb-3">Contact Info</h6>
+          <p class="text-light opacity-75">
+            <i class="fas fa-phone me-2"></i>+250 788 123 456<br>
+            <i class="fas fa-envelope me-2"></i>info@smartpoultry.rw<br>
+            <i class="fas fa-map-marker-alt me-2"></i>Kigali, Rwanda
+          </p>
+        </div>
+        <div class="col-lg-3 mb-4">
+          <h6 class="text-light mb-3">Follow Us</h6>
+          <div class="footer-social">
+            <a href="#"><i class="fab fa-facebook"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-whatsapp"></i></a>
+          </div>
+        </div>
+      </div>
+      <hr class="my-4 opacity-25">
+      <div class="text-center">
+        <p class="mb-0 text-light opacity-75">
+          &copy; 2025 Smart Poultry. All rights reserved.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Cart Count Update -->
+  <script>
+    function updateCartCount() {
+      fetch('/api/cart/count')
+        .then(response => response.json())
+        .then(data => {
+          const cartBadge = document.getElementById('cartCount');
+          if (cartBadge) {
+            cartBadge.textContent = data.count;
+            cartBadge.style.display = data.count > 0 ? 'block' : 'none';
+          }
+        })
+        .catch(error => console.error('Error updating cart count:', error));
+    }
+
+    // Update cart count on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      updateCartCount();
+    });
+
+    // Update cart count when items are added (for pages that add to cart)
+    window.cartUpdated = function() {
+      updateCartCount();
+    };
+  </script>
+</body>
+
+</html>

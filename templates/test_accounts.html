@@ -1,0 +1,139 @@
+
+{% extends 'base.html' %}
+{% block title %}Test Accounts | Smart Poultry{% endblock %}
+{% block content %}
+
+<section class="section-padding" style="background: var(--warm-white);">
+  <div class="container">
+    <div class="row">
+      <div class="col-12">
+        <h1 class="display-4 fw-bold text-center mb-5" style="color: var(--primary-color);">
+          <i class="fas fa-users me-3"></i>Test Account Credentials
+        </h1>
+        <p class="lead text-center text-muted mb-5">
+          Use these pre-configured accounts to test different user roles and features
+        </p>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% for account_key, account in test_accounts.items() %}
+      <div class="col-lg-6 col-xl-4">
+        <div class="card-modern p-4 h-100">
+          <div class="d-flex align-items-center mb-3">
+            {% if account.role == 'super_admin' %}
+            <div class="bg-danger rounded-circle d-flex align-items-center justify-content-center me-3" 
+                 style="width: 50px; height: 50px;">
+              <i class="fas fa-crown text-white"></i>
+            </div>
+            {% elif account.role == 'admin' %}
+            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-3" 
+                 style="width: 50px; height: 50px;">
+              <i class="fas fa-cog text-white"></i>
+            </div>
+            {% elif account.role == 'manager' %}
+            <div class="bg-info rounded-circle d-flex align-items-center justify-content-center me-3" 
+                 style="width: 50px; height: 50px;">
+              <i class="fas fa-tasks text-white"></i>
+            </div>
+            {% elif account.role == 'vendor' %}
+            <div class="bg-success rounded-circle d-flex align-items-center justify-content-center me-3" 
+                 style="width: 50px; height: 50px;">
+              <i class="fas fa-store text-white"></i>
+            </div>
+            {% elif account.role == 'staff' %}
+            <div class="bg-warning rounded-circle d-flex align-items-center justify-content-center me-3" 
+                 style="width: 50px; height: 50px;">
+              <i class="fas fa-headset text-white"></i>
+            </div>
+            {% else %}
+            <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center me-3" 
+                 style="width: 50px; height: 50px;">
+              <i class="fas fa-user text-white"></i>
+            </div>
+            {% endif %}
+            
+            <div>
+              <h5 class="fw-bold mb-1">{{ account.role.replace('_', ' ').title() }}</h5>
+              <p class="text-muted mb-0 small">{{ user_roles[account.role].description }}</p>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <h6 class="fw-bold mb-2">{{ account.name }}</h6>
+            <div class="mb-2">
+              <strong>Email:</strong>
+              <div class="input-group input-group-sm">
+                <input type="text" class="form-control" value="{{ account.email }}" readonly>
+                <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('{{ account.email }}')">
+                  <i class="fas fa-copy"></i>
+                </button>
+              </div>
+            </div>
+            <div class="mb-3">
+              <strong>Password:</strong>
+              <div class="input-group input-group-sm">
+                <input type="text" class="form-control" value="{{ account.password }}" readonly>
+                <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('{{ account.password }}')">
+                  <i class="fas fa-copy"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <strong>Permissions:</strong>
+            <div class="mt-2">
+              {% for permission in user_roles[account.role].permissions %}
+              <span class="badge bg-light text-dark me-1 mb-1">{{ permission.replace('_', ' ').title() }}</span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <a href="/login" class="btn btn-primary-modern btn-sm">
+              <i class="fas fa-sign-in-alt me-2"></i>Login as {{ account.role.replace('_', ' ').title() }}
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="row mt-5">
+      <div class="col-12">
+        <div class="alert alert-info border-0" style="background: var(--cream);">
+          <h6 class="fw-bold mb-2">
+            <i class="fas fa-info-circle me-2"></i>Testing Instructions
+          </h6>
+          <ul class="mb-0">
+            <li>Copy the email and password from any account above</li>
+            <li>Go to the <a href="/login" class="fw-bold">Login page</a> and use these credentials</li>
+            <li>Each role has different permissions and dashboard views</li>
+            <li>Super Admin has complete system control</li>
+            <li>Test the workflow from customer orders to admin/vendor management</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(function() {
+    // Create temporary notification
+    const notification = document.createElement('div');
+    notification.className = 'alert alert-success position-fixed';
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; padding: 10px 20px;';
+    notification.innerHTML = '<i class="fas fa-check me-2"></i>Copied to clipboard!';
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+      document.body.removeChild(notification);
+    }, 2000);
+  });
+}
+</script>
+
+{% endblock %}

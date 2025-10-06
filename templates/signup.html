@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up | Smart Poultry{% endblock %}
+{% block content %}
+
+<section class="section-padding" style="background: var(--cream); min-height: 80vh;">
+  <div class="container">
+    <div class="row justify-content-center align-items-center min-vh-75">
+      <div class="col-lg-5 col-md-7">
+        <div class="card-modern p-5" style="border-radius: 8px;">
+          <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" 
+                 style="width: 80px; height: 80px; background: var(--secondary-color);">
+              <i class="fas fa-user-plus text-white fa-2x"></i>
+            </div>
+            <h2 class="fw-bold" style="color: var(--primary-color);">Join Smart Poultry</h2>
+            <p class="text-muted">Create your account to start shopping</p>
+          </div>
+
+          <form method="POST" class="mb-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            <div class="mb-4">
+              <label for="name" class="form-label fw-medium" style="color: var(--text-dark);">
+                <i class="fas fa-user me-2"></i>Full Name
+              </label>
+              <input type="text" class="form-control form-control-lg" id="name" name="name" 
+                     placeholder="Enter your full name" required 
+                     style="border-radius: 8px; border: 2px solid var(--medium-gray); padding: 1rem;">
+            </div>
+
+            <div class="mb-4">
+              <label for="email" class="form-label fw-medium" style="color: var(--text-dark);">
+                <i class="fas fa-envelope me-2"></i>Email Address
+              </label>
+              <input type="email" class="form-control form-control-lg" id="email" name="email" 
+                     placeholder="Enter your email" required 
+                     style="border-radius: 8px; border: 2px solid var(--medium-gray); padding: 1rem;">
+            </div>
+
+            <div class="mb-4">
+              <label for="password" class="form-label fw-medium" style="color: var(--text-dark);">
+                <i class="fas fa-lock me-2"></i>Password
+              </label>
+              <input type="password" class="form-control form-control-lg" id="password" name="password" 
+                     placeholder="Create a password" required 
+                     style="border-radius: 8px; border: 2px solid var(--medium-gray); padding: 1rem;">
+              <div class="form-text text-muted">
+                <small>Password should be at least 8 characters long</small>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="confirm_password" class="form-label fw-medium" style="color: var(--text-dark);">
+                <i class="fas fa-lock me-2"></i>Confirm Password
+              </label>
+              <input type="password" class="form-control form-control-lg" id="confirm_password" name="confirm_password" 
+                     placeholder="Confirm your password" required 
+                     style="border-radius: 8px; border: 2px solid var(--medium-gray); padding: 1rem;">
+            </div>
+
+            <div class="mb-4">
+              <label for="role" class="form-label fw-medium" style="color: var(--text-dark);">
+                <i class="fas fa-user-tag me-2"></i>Account Type
+              </label>
+              <select class="form-control form-control-lg" id="role" name="role" required 
+                      style="border-radius: 8px; border: 2px solid var(--medium-gray); padding: 1rem;">
+                <option value="customer">Customer - Regular buyer</option>
+                <option value="vendor">Vendor - Product supplier</option>
+              </select>
+              <div class="form-text text-muted">
+                <small>Choose your account type. Admin accounts are created by Super Admin.</small>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="phone" class="form-label fw-medium" style="color: var(--text-dark);">
+                <i class="fas fa-phone me-2"></i>Phone Number
+              </label>
+              <input type="tel" class="form-control form-control-lg" id="phone" name="phone" 
+                     placeholder="Enter your phone number" 
+                     style="border-radius: 8px; border: 2px solid var(--medium-gray); padding: 1rem;">
+            </div>
+
+            <div class="mb-4">
+              <label for="address" class="form-label fw-medium" style="color: var(--text-dark);">
+                <i class="fas fa-map-marker-alt me-2"></i>Address
+              </label>
+              <textarea class="form-control" id="address" name="address" rows="2" 
+                        placeholder="Enter your address" 
+                        style="border-radius: 8px; border: 2px solid var(--medium-gray); padding: 1rem;"></textarea>
+            </div>
+
+            <div class="mb-4" id="vendor_fields" style="display: none;">
+              <label for="vendor_company" class="form-label fw-medium" style="color: var(--text-dark);">
+                <i class="fas fa-building me-2"></i>Company Name
+              </label>
+              <input type="text" class="form-control form-control-lg" id="vendor_company" name="vendor_company" 
+                     placeholder="Enter your company name" 
+                     style="border-radius: 8px; border: 2px solid var(--medium-gray); padding: 1rem;">
+            </div>
+
+            <div class="mb-4">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="terms" required>
+                <label class="form-check-label text-muted" for="terms">
+                  I agree to the <a href="#" style="color: var(--accent-color);">Terms of Service</a> 
+                  and <a href="#" style="color: var(--accent-color);">Privacy Policy</a>
+                </label>
+              </div>
+            </div>
+
+            <div class="d-grid mb-4">
+              <button type="submit" class="btn btn-primary-modern btn-lg" style="border-radius: 8px;">
+                <i class="fas fa-user-plus me-2"></i>Create Account
+              </button>
+            </div>
+          </form>
+
+          <!-- Divider -->
+          <div class="text-center mb-4">
+            <div class="d-flex align-items-center">
+              <hr class="flex-grow-1">
+              <span class="px-3 text-muted">or</span>
+              <hr class="flex-grow-1">
+            </div>
+          </div>
+
+          <!-- Google Sign Up -->
+          <div class="d-grid mb-4">
+            <a href="/signup/google" class="btn btn-outline-modern btn-lg d-flex align-items-center justify-content-center" style="border-radius: 8px;">
+              <svg class="me-2" width="20" height="20" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+              </svg>
+              Sign up with Google
+            </a>
+          </div>
+
+          <!-- Login Link -->
+          <div class="text-center">
+            <p class="text-muted mb-0">
+              Already have an account? 
+              <a href="/login" class="text-decoration-none fw-medium" style="color: var(--accent-color);">
+                Sign In
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  :root {
+    --primary-color: #003366; /* Professional dark blue */
+    --secondary-color: #00509E; /* Slightly lighter blue */
+    --accent-color: #FF6600; /* Vibrant orange for accents */
+    --text-dark: #333333; /* Dark gray for text */
+    --medium-gray: #CCCCCC; /* Medium gray for borders */
+    --cream: #FFF8DC; /* Cream color */
+    --warm-white: #F8F8F8; /* Warm white */
+  }
+
+  .btn-primary-modern {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+  }
+
+  .btn-primary-modern:hover {
+    background-color: var(--secondary-color);
+  }
+
+  .btn-outline-modern {
+    border: 2px solid var(--primary-color);
+    color: var(--primary-color);
+  }
+
+  .btn-outline-modern:hover {
+    background-color: var(--primary-color);
+    color: white;
+  }
+
+  .card-modern {
+    background-color: white;
+    border-radius: 8px; /* Reduced rounding for cards */
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+
+  .form-control {
+    border-radius: 8px; /* Reduced rounding for form controls */
+    border: 2px solid var(--medium-gray);
+    padding: 1rem;
+  }
+
+  .form-control:focus {
+    border-color: var(--accent-color) !important;
+    box-shadow: 0 0 0 0.2rem rgba(255, 102, 0, 0.25) !important; /* Accent color for focus */
+  }
+
+  .min-vh-75 {
+    min-height: 75vh;
+  }
+
+  .section-padding {
+    padding: 4rem 0;
+  }
+</style>
+
+<script>
+document.getElementById('role').addEventListener('change', function() {
+  const vendorFields = document.getElementById('vendor_fields');
+  const vendorCompany = document.getElementById('vendor_company');
+
+  if (this.value === 'vendor') {
+    vendorFields.style.display = 'block';
+    vendorCompany.required = true;
+  } else {
+    vendorFields.style.display = 'none';
+    vendorCompany.required = false;
+  }
+});
+</script>
+
+{% endblock %}

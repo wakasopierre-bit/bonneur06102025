@@ -1,0 +1,298 @@
+
+{% extends 'base.html' %}
+{% block title %}Vendor Dashboard | Smart Poultry{% endblock %}
+{% block content %}
+
+<section class="section-padding" style="background: var(--warm-white);">
+  <div class="container">
+    <!-- Vendor Header -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+          <h1 class="display-5 fw-bold" style="color: var(--primary-color);">
+            <i class="fas fa-store me-3"></i>Vendor Dashboard
+          </h1>
+          <div>
+            <a href="/admin/add" class="btn btn-primary-modern me-2">
+              <i class="fas fa-plus me-2"></i>Add Product
+            </a>
+            <a href="/" class="btn btn-outline-modern">
+              <i class="fas fa-home me-2"></i>Home
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Stats -->
+    <div class="row mb-5">
+      <div class="col-md-4 mb-3">
+        <div class="card-modern p-4 text-center">
+          <div class="stat-icon mb-3">
+            <i class="fas fa-box-open fa-2x" style="color: var(--primary-color);"></i>
+          </div>
+          <h3 class="fw-bold mb-1">{{ products|length }}</h3>
+          <p class="text-muted mb-0">My Products</p>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="card-modern p-4 text-center">
+          <div class="stat-icon mb-3">
+            <i class="fas fa-shopping-cart fa-2x" style="color: var(--accent-color);"></i>
+          </div>
+          <h3 class="fw-bold mb-1">{{ orders|length }}</h3>
+          <p class="text-muted mb-0">Orders Received</p>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="card-modern p-4 text-center">
+          <div class="stat-icon mb-3">
+            <i class="fas fa-dollar-sign fa-2x" style="color: var(--success-color);"></i>
+          </div>
+          <h3 class="fw-bold mb-1">
+            {% set total_revenue = orders|sum(attribute='total_price') %}
+            {{ "{:,.0f}".format(total_revenue or 0) }} Rwf
+          </h3>
+          <p class="text-muted mb-0">Total Revenue</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Products Section -->
+    <div class="row mb-5">
+      <div class="col-12">
+        <div class="card-modern p-0">
+          <div class="card-header" style="background: var(--primary-color); color: white;">
+            <h4 class="mb-0">
+              <i class="fas fa-box me-2"></i>My Products
+            </h4>
+          </div>
+          <div class="card-body p-0">
+            {% if products %}
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for product in products %}
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center">
+                        <img src="/static/images/{{ product.image }}" 
+                             alt="{{ product.name }}" 
+                             class="rounded me-3" 
+                             style="width: 50px; height: 50px; object-fit: cover;">
+                        <div>
+                          <h6 class="mb-0 fw-bold">{{ product.name }}</h6>
+                          <small class="text-muted">{{ product.description[:50] }}...</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="badge bg-secondary">{{ product.category }}</span>
+                    </td>
+                    <td class="fw-bold">{{ "{:,.0f}".format(product.price) }} Rwf</td>
+                    <td>
+                      {% if product.stock > 10 %}
+                      <span class="badge bg-success">{{ product.stock }}</span>
+                      {% elif product.stock > 0 %}
+                      <span class="badge bg-warning">{{ product.stock }}</span>
+                      {% else %}
+                      <span class="badge bg-danger">Out of Stock</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if product.is_approved %}
+                      <span class="badge bg-success">
+                        <i class="fas fa-check me-1"></i>Approved
+                      </span>
+                      {% else %}
+                      <span class="badge bg-warning">
+                        <i class="fas fa-clock me-1"></i>Pending
+                      </span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <div class="btn-group" role="group">
+                        <a href="/admin/edit/{{ product.id }}" 
+                           class="btn btn-sm btn-outline-primary">
+                          <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="/product/{{ product.id }}" 
+                           class="btn btn-sm btn-outline-info">
+                          <i class="fas fa-eye"></i>
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+              <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+              <h5 class="text-muted">No products yet</h5>
+              <p class="text-muted mb-3">Start selling by adding your first product</p>
+              <a href="/admin/add" class="btn btn-primary-modern">
+                <i class="fas fa-plus me-2"></i>Add Your First Product
+              </a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Orders Section -->
+    <div class="row">
+      <div class="col-12">
+        <div class="card-modern p-0">
+          <div class="card-header" style="background: var(--accent-color); color: white;">
+            <h4 class="mb-0">
+              <i class="fas fa-shopping-cart me-2"></i>Recent Orders
+            </h4>
+          </div>
+          <div class="card-body p-0">
+            {% if orders %}
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for order in orders %}
+                  <tr>
+                    <td class="fw-bold">#{{ order.id }}</td>
+                    <td>
+                      <div>
+                        <h6 class="mb-0">{{ order.customer_name }}</h6>
+                        <small class="text-muted">{{ order.email if order.email else 'N/A' }}</small>
+                      </div>
+                    </td>
+                    <td>{{ order.product_name }}</td>
+                    <td>
+                      <span class="badge bg-primary">{{ order.quantity }}</span>
+                    </td>
+                    <td class="fw-bold">{{ "{:,.0f}".format(order.total_price) }} Rwf</td>
+                    <td>
+                      {% if order.status == 'Confirmed' %}
+                      <span class="badge bg-info">{{ order.status }}</span>
+                      {% elif order.status == 'Processing' %}
+                      <span class="badge bg-warning">{{ order.status }}</span>
+                      {% elif order.status == 'Shipped' %}
+                      <span class="badge bg-primary">{{ order.status }}</span>
+                      {% elif order.status == 'Delivered' %}
+                      <span class="badge bg-success">{{ order.status }}</span>
+                      {% elif order.status == 'Cancelled' %}
+                      <span class="badge bg-danger">{{ order.status }}</span>
+                      {% else %}
+                      <span class="badge bg-secondary">{{ order.status }}</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <small class="text-muted">{{ order.created_at }}</small>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+              <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+              <h5 class="text-muted">No orders yet</h5>
+              <p class="text-muted">Orders for your products will appear here</p>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.card-modern {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border: none;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card-modern:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.btn-primary-modern {
+  background: var(--primary-color);
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-primary-modern:hover {
+  background: #002244;
+  transform: translateY(-1px);
+}
+
+.btn-outline-modern {
+  border: 2px solid var(--primary-color);
+  color: var(--primary-color);
+  border-radius: 8px;
+  padding: 10px 22px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-outline-modern:hover {
+  background: var(--primary-color);
+  color: white;
+  transform: translateY(-1px);
+}
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: rgba(0, 51, 102, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.table th {
+  border-top: none;
+  font-weight: 600;
+  color: var(--text-dark);
+  background: var(--cream) !important;
+}
+
+.card-header {
+  border-bottom: none;
+  padding: 1.5rem;
+}
+</style>
+
+{% endblock %}

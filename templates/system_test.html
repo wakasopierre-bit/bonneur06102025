@@ -1,0 +1,180 @@
+
+{% extends "base.html" %}
+{% block title %}System Test & Status{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-12">
+      <h1 class="text-center mb-4">🧪 Smart Poultry System Test & Status</h1>
+      
+      <!-- System Health Status -->
+      <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+          <h3 class="mb-0">🏥 System Health Status</h3>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            {% for key, value in system_status.items() %}
+            <div class="col-md-3 mb-3">
+              <div class="d-flex align-items-center">
+                <strong>{{ key }}:</strong>
+                <span class="ms-2 badge {% if 'Error' in value|string %}bg-danger{% elif 'Working' in value|string or 'Active' in value|string or 'Enabled' in value|string or 'Configured' in value|string %}bg-success{% else %}bg-primary{% endif %}">
+                  {{ value }}
+                </span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Finished Features -->
+      <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+          <h3 class="mb-0">✅ Completed Features ({{ finished_features|length }})</h3>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              {% for feature in finished_features[:finished_features|length//2] %}
+              <div class="mb-2">
+                <span class="text-success">{{ feature }}</span>
+              </div>
+              {% endfor %}
+            </div>
+            <div class="col-md-6">
+              {% for feature in finished_features[finished_features|length//2:] %}
+              <div class="mb-2">
+                <span class="text-success">{{ feature }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unfinished Features -->
+      <div class="card mb-4">
+        <div class="card-header bg-warning text-dark">
+          <h3 class="mb-0">🔄 Pending Features & Enhancements ({{ unfinished_features|length }})</h3>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              {% for feature in unfinished_features[:unfinished_features|length//2] %}
+              <div class="mb-2">
+                <span class="text-warning">{{ feature }}</span>
+              </div>
+              {% endfor %}
+            </div>
+            <div class="col-md-6">
+              {% for feature in unfinished_features[unfinished_features|length//2:] %}
+              <div class="mb-2">
+                <span class="text-warning">{{ feature }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">🚀 Quick Actions</h3>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-3 mb-2">
+              <a href="/test-accounts" class="btn btn-outline-primary w-100">
+                👥 View Test Accounts
+              </a>
+            </div>
+            <div class="col-md-3 mb-2">
+              <a href="/security-info" class="btn btn-outline-success w-100">
+                🔒 Security Features
+              </a>
+            </div>
+            <div class="col-md-3 mb-2">
+              <a href="/admin" class="btn btn-outline-warning w-100">
+                ⚙️ Admin Dashboard
+              </a>
+            </div>
+            <div class="col-md-3 mb-2">
+              <a href="/" class="btn btn-outline-info w-100">
+                🏠 Home Page
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Development Info -->
+      <div class="card mb-4">
+        <div class="card-header bg-dark text-white">
+          <h3 class="mb-0">💻 Development Information</h3>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h5>🛠️ Technology Stack:</h5>
+              <ul>
+                <li><strong>Backend:</strong> Python Flask</li>
+                <li><strong>Database:</strong> SQLite</li>
+                <li><strong>Frontend:</strong> Bootstrap 5 + HTML/CSS/JS</li>
+                <li><strong>Authentication:</strong> Flask Sessions + Google OAuth</li>
+                <li><strong>Security:</strong> CSRF Protection, Password Hashing, Rate Limiting</li>
+              </ul>
+            </div>
+            <div class="col-md-6">
+              <h5>📊 System Architecture:</h5>
+              <ul>
+                <li><strong>Pattern:</strong> MVC (Model-View-Controller)</li>
+                <li><strong>Database Schema:</strong> Relational with Foreign Keys</li>
+                <li><strong>Security Model:</strong> Role-based Access Control</li>
+                <li><strong>Session Management:</strong> Flask Sessions</li>
+                <li><strong>File Handling:</strong> Secure File Uploads</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Priorities -->
+      <div class="alert alert-info">
+        <h5>🎯 Current Development Priorities:</h5>
+        <ol>
+          <li><strong>Payment Integration:</strong> Add Stripe/PayPal for order payments</li>
+          <li><strong>Real-time Features:</strong> Live chat, notifications</li>
+          <li><strong>Analytics:</strong> Advanced reporting and insights</li>
+          <li><strong>Performance:</strong> Caching, database optimization</li>
+          <li><strong>Mobile:</strong> API development for mobile app</li>
+        </ol>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+.card {
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.badge {
+  font-size: 0.8em;
+}
+
+.alert {
+  border-radius: 10px;
+}
+
+.btn {
+  border-radius: 8px;
+  font-size: 0.9em;
+}
+</style>
+{% endblock %}

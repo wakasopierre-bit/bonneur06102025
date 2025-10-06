@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} | Smart Poultry{% endblock %}
+{% block content %}
+
+<section class="section-padding" style="background: var(--warm-white);">
+  <div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/" class="text-decoration-none" style="color: var(--accent-color);">Home</a></li>
+        <li class="breadcrumb-item active">{{ product.name }}</li>
+      </ol>
+    </nav>
+
+    <div class="row g-5">
+      <!-- Product Image -->
+      <div class="col-lg-6">
+        <div class="position-relative">
+          <img src="/static/images/{{ product.image }}" alt="{{ product.name }}" class="img-fluid rounded-3 shadow-lg" style="width: 100%; height: 500px; object-fit: cover;">
+
+          {% if product.stock < 10 and product.stock > 0 %}
+          <div class="position-absolute top-0 start-0 m-3">
+            <span class="badge bg-warning text-dark px-3 py-2 fs-6">
+              <i class="fas fa-exclamation-triangle me-1"></i>Only {{ product.stock }} left!
+            </span>
+          </div>
+          {% elif product.stock == 0 %}
+          <div class="position-absolute top-0 start-0 m-3">
+            <span class="badge bg-danger px-3 py-2 fs-6">
+              <i class="fas fa-times me-1"></i>Out of Stock
+            </span>
+          </div>
+          {% endif %}
+
+          <div class="position-absolute top-0 end-0 m-3">
+            <span class="badge rounded-pill px-2 py-1" style="background: var(--medium-gray); color: var(--text-dark);">
+                  {{ product.category.title() }}
+                </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Information -->
+      <div class="col-lg-6">
+        <div class="h-100 d-flex flex-column">
+          <h1 class="display-5 fw-bold mb-3" style="color: var(--primary-color);">{{ product.name }}</h1>
+
+          <div class="mb-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <span class="display-6 fw-bold" style="color: var(--accent-color);">{{ "{:,.0f}".format(product.price) }} Rwf</span>
+              <span class="badge bg-success px-3 py-2">
+                <i class="fas fa-leaf me-1"></i>100% Organic
+              </span>
+            </div>
+
+            <div class="d-flex align-items-center gap-4 mb-4">
+              <div class="d-flex align-items-center">
+                <i class="fas fa-box me-2" style="color: var(--text-light);"></i>
+                <span class="fw-medium">{{ product.stock }} available</span>
+              </div>
+              <div class="d-flex align-items-center">
+                <i class="fas fa-star text-warning me-1"></i>
+                <i class="fas fa-star text-warning me-1"></i>
+                <i class="fas fa-star text-warning me-1"></i>
+                <i class="fas fa-star text-warning me-1"></i>
+                <i class="fas fa-star text-warning me-2"></i>
+                <span class="text-muted">(4.9/5)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <h5 class="fw-bold mb-3" style="color: var(--primary-color);">Description</h5>
+            <p class="lead text-muted">{{ product.description }}</p>
+
+            <!-- Product Features -->
+            <div class="row g-3 mt-3">
+              <div class="col-6">
+                <div class="d-flex align-items-center">
+                  <i class="fas fa-check-circle text-success me-2"></i>
+                  <span>Premium Quality</span>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="d-flex align-items-center">
+                  <i class="fas fa-check-circle text-success me-2"></i>
+                  <span>Health Certified</span>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="d-flex align-items-center">
+                  <i class="fas fa-check-circle text-success me-2"></i>
+                  <span>Locally Sourced</span>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="d-flex align-items-center">
+                  <i class="fas fa-check-circle text-success me-2"></i>
+                  <span>Fast Delivery</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add to Cart Form -->
+          <div class="mt-auto">
+            {% if product.stock > 0 %}
+            <form action="/add_to_cart/{{ product.id }}" method="post" class="card-modern p-4">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+              <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                  <label for="quantity" class="form-label fw-medium">Quantity</label>
+                  <div class="input-group">
+                    <button type="button" class="btn btn-outline-secondary" onclick="decreaseQuantity()">
+                      <i class="fas fa-minus"></i>
+                    </button>
+                    <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control text-center">
+                    <button type="button" class="btn btn-outline-secondary" onclick="increaseQuantity({{ product.stock }})">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="col-md-8">
+                  <button type="submit" class="btn btn-primary-modern btn-lg w-100">
+                    <i class="fas fa-cart-plus me-2"></i>Add to Cart
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-3">
+                <small class="text-muted">
+                  <i class="fas fa-truck me-1"></i>Free delivery for orders over $50
+                  <br>
+                  <i class="fas fa-shield-alt me-1"></i>30-day quality guarantee
+                </small>
+              </div>
+            </form>
+            {% else %}
+            <div class="card-modern p-4 text-center">
+              <h5 class="text-danger mb-3">
+                <i class="fas fa-times-circle me-2"></i>Currently Out of Stock
+              </h5>
+              <p class="text-muted mb-3">This product is temporarily unavailable. Please check back soon or contact us for updates.</p>
+              <button class="btn btn-outline-modern" onclick="notifyWhenAvailable()">
+                <i class="fas fa-bell me-2"></i>Notify When Available
+              </button>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Products Section -->
+    <section class="mt-5 pt-5" style="border-top: 2px solid var(--cream);">
+      <h3 class="fw-bold mb-4" style="color: var(--primary-color);">Related Products</h3>
+      <div class="row g-4">
+        <!-- You can add related products here -->
+        <div class="col-12 text-center py-5">
+          <p class="text-muted">Related products will be displayed here.</p>
+          <a href="/" class="btn btn-outline-modern">
+            <i class="fas fa-arrow-left me-2"></i>Continue Shopping
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="mt-5 pt-5" style="border-top: 2px solid var(--cream);">
+      <h3 class="fw-bold mb-4" style="color: var(--primary-color);">Customer Reviews</h3>
+      <div class="row g-4">
+        <!-- Existing Reviews Display -->
+        <div class="col-lg-7">
+          {% if reviews %}
+            {% for review in reviews %}
+              <div class="card-modern mb-4 p-4">
+                <div class="d-flex align-items-center mb-3">
+                  <img src="/static/images/{{ review.user.profile_pic }}" alt="{{ review.user.username }}" class="rounded-circle me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                  <div>
+                    <h5 class="fw-bold mb-0" style="color: var(--primary-color);">{{ review.user.username }}</h5>
+                    <p class="text-muted mb-0">{{ review.timestamp.strftime('%b %d, %Y') }}</p>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  {% for i in range(review.rating) %}
+                    <i class="fas fa-star text-warning"></i>
+                  {% endfor %}
+                  {% for i in range(5 - review.rating) %}
+                    <i class="far fa-star text-warning"></i>
+                  {% endfor %}
+                </div>
+                <p class="text-muted">{{ review.comment }}</p>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted">No reviews yet for this product. Be the first to review!</p>
+          {% endif %}
+        </div>
+
+        <!-- Add Review Form -->
+        <div class="col-lg-5">
+          <div class="card-modern p-4">
+            <h5 class="fw-bold mb-3" style="color: var(--primary-color);">Leave a Review</h5>
+            <form action="/product/{{ product.id }}/review" method="post" class="card-modern p-4">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label for="rating" class="form-label fw-medium">Your Rating</label>
+                  <div class="d-flex">
+                    {% for i in range(1, 6) %}
+                      <label class="me-2">
+                        <input type="radio" name="rating" value="{{ i }}" required>
+                        {% for j in range(i) %}
+                          <i class="fas fa-star text-warning"></i>
+                        {% endfor %}
+                        {% for j in range(5 - i) %}
+                          <i class="far fa-star text-warning"></i>
+                        {% endfor %}
+                      </label>
+                    {% endfor %}
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label for="comment" class="form-label fw-medium">Your Review</label>
+                  <textarea id="comment" name="comment" rows="4" class="form-control" placeholder="Share your thoughts..." required></textarea>
+                </div>
+                <div class="col-12">
+                  <button type="submit" class="btn btn-primary-modern w-100">Submit Review</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<script>
+function increaseQuantity(maxStock) {
+  const quantityInput = document.getElementById('quantity');
+  const currentValue = parseInt(quantityInput.value);
+  if (currentValue < maxStock) {
+    quantityInput.value = currentValue + 1;
+  }
+}
+
+function decreaseQuantity() {
+  const quantityInput = document.getElementById('quantity');
+  const currentValue = parseInt(quantityInput.value);
+  if (currentValue > 1) {
+    quantityInput.value = currentValue - 1;
+  }
+}
+
+function notifyWhenAvailable() {
+  alert('We\'ll notify you when this product becomes available again!');
+  // Here you can implement actual notification functionality
+}
+</script>
+
+{% endblock %}

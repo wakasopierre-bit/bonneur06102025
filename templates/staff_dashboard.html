@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Staff Dashboard</h2>
+    <hr>
+    <h4>Recent Orders</h4>
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Customer Name</th>
+                <th>Customer Email</th>
+                <th>Product Name</th>
+                <th>Quantity</th>
+                <th>Total Price</th>
+                <th>Status</th>
+                <th>Created At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>{{ order.id }}</td>
+                <td>{{ order.customer_name }}</td>
+                <td>{{ order.email }}</td>
+                <td>{{ order.product_name }}</td>
+                <td>{{ order.quantity }}</td>
+                <td>{{ order.total_price | int | string | replace(',', ' ') }} Rwf</td>
+                <td>{{ order.status }}</td>
+                <td>{{ order.created_at }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8">No orders found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <h4>Customer Support Tickets</h4>
+    {% if tickets and tickets|length > 0 %}
+        <ul>
+        {% for ticket in tickets %}
+            <li>{{ ticket }}</li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No support tickets at this time.</p>
+    {% endif %}
+</div>
+{% endblock %}

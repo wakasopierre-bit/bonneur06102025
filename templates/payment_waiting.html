@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% block title %}Payment Processing | Smart Poultry{% endblock %}
+{% block content %}
+
+<section style="background: var(--warm-white); padding: 4rem 0;">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-6">
+        <div class="card-modern p-5 text-center">
+          <!-- Loading State -->
+          <div id="loading-state">
+            <div class="mb-4">
+              <div class="spinner-border text-primary" style="width: 4rem; height: 4rem;" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </div>
+            <h2 class="fw-bold mb-3" style="color: var(--primary-color);">Waiting for payment</h2>
+            <p class="text-muted mb-4">Please complete the payment on your mobile device. This page will automatically update once payment is confirmed.</p>
+            <div class="alert alert-info border-0" style="background: var(--cream);">
+              <i class="fas fa-mobile-alt me-2"></i>
+              <strong>Transaction Reference:</strong> {{ transaction_ref }}
+            </div>
+            <div class="mt-4">
+              <div class="progress mb-3" style="height: 8px;">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 100%; background-color: var(--accent-color);"></div>
+              </div>
+              <small class="text-muted">Checking payment status...</small>
+            </div>
+          </div>
+
+          <!-- Success State -->
+          <div id="success-state" style="display: none;">
+            <div class="mb-4">
+              <i class="fas fa-check-circle fa-5x text-success"></i>
+            </div>
+            <h2 class="fw-bold mb-3 text-success">Payment Successfully!</h2>
+            <p class="text-muted mb-4">Your payment has been confirmed and your order is being processed.</p>
+            <div class="alert alert-success border-0 mb-4">
+              <i class="fas fa-check me-2"></i>
+              <strong>Transaction Reference:</strong> {{ transaction_ref }}
+            </div>
+            <div class="d-grid gap-3">
+              <a href="/profile" class="btn btn-primary-modern btn-lg">
+                <i class="fas fa-user me-2"></i>View My Orders
+              </a>
+              <a href="/" class="btn btn-outline-modern">
+                <i class="fas fa-home me-2"></i>Continue Shopping
+              </a>
+            </div>
+          </div>
+
+          <!-- Failed State -->
+          <div id="failed-state" style="display: none;">
+            <div class="mb-4">
+              <i class="fas fa-times-circle fa-5x text-danger"></i>
+            </div>
+            <h2 class="fw-bold mb-3 text-danger">Payment Failed</h2>
+            <p class="text-muted mb-4">Your payment could not be processed. Please try again or contact support.</p>
+            <div class="alert alert-danger border-0 mb-4">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              <strong>Transaction Reference:</strong> {{ transaction_ref }}
+            </div>
+            <div class="d-grid gap-3">
+              <a href="/cart" class="btn btn-primary-modern btn-lg">
+                <i class="fas fa-redo me-2"></i>Try Again
+              </a>
+              <a href="/" class="btn btn-outline-modern">
+                <i class="fas fa-home me-2"></i>Back to Home
+              </a>
+            </div>
+          </div>
+
+          <!-- Error State -->
+          <div id="error-state" style="display: none;">
+            <div class="mb-4">
+              <i class="fas fa-exclamation-circle fa-5x text-warning"></i>
+            </div>
+            <h2 class="fw-bold mb-3 text-warning">Connection Error</h2>
+            <p class="text-muted mb-4">Unable to check payment status. Please check your connection and try again.</p>
+            <div class="d-grid gap-3">
+              <button onclick="checkPaymentStatus()" class="btn btn-primary-modern btn-lg">
+                <i class="fas fa-sync me-2"></i>Check Again
+              </button>
+              <a href="/" class="btn btn-outline-modern">
+                <i class="fas fa-home me-2"></i>Back to Home
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .spinner-border {
+    border-color: var(--accent-color);
+    border-right-color: transparent;
+  }
+  
+  .progress-bar {
+    background-color: var(--accent-color) !important;
+  }
+  
+  .card-modern {
+    min-height: 400px;
+    display: flex;
+    align-items: center;
+  }
+</style>
+
+<script>
+const transactionRef = '{{ transaction_ref }}';
+let pollInterval;
+let pollCount = 0;
+const maxPollAttempts = 120; // Poll for up to 10 minutes (120 * 5 seconds)
+
+function checkPaymentStatus() {
+  fetch(`/api/payment_status/${transactionRef}`)
+    .then(response => response.json())
+    .then(data => {
+      console.log('Payment status:', data);
+      
+      if (data.status === 'success') {
+        showSuccessState();
+        clearInterval(pollInterval);
+      } else if (data.status === 'failed') {
+        showFailedState();
+        clearInterval(pollInterval);
+      } else if (data.status === 'error') {
+        showErrorState();
+        clearInterval(pollInterval);
+      } else {
+        // Payment is still pending/processing, continue polling
+        pollCount++;
+        if (pollCount >= maxPollAttempts) {
+          showErrorState();
+          clearInterval(pollInterval);
+        }
+      }
+    })
+    .catch(error => {
+      console.error('Error checking payment status:', error);
+      pollCount++;
+      if (pollCount >= maxPollAttempts) {
+        showErrorState();
+        clearInterval(pollInterval);
+      }
+    });
+}
+
+function showSuccessState() {
+  document.getElementById('loading-state').style.display = 'none';
+  document.getElementById('failed-state').style.display = 'none';
+  document.getElementById('error-state').style.display = 'none';
+  document.getElementById('success-state').style.display = 'block';
+}
+
+function showFailedState() {
+  document.getElementById('loading-state').style.display = 'none';
+  document.getElementById('success-state').style.display = 'none';
+  document.getElementById('error-state').style.display = 'none';
+  document.getElementById('failed-state').style.display = 'block';
+}
+
+function showErrorState() {
+  document.getElementById('loading-state').style.display = 'none';
+  document.getElementById('success-state').style.display = 'none';
+  document.getElementById('failed-state').style.display = 'none';
+  document.getElementById('error-state').style.display = 'block';
+}
+
+// Start polling when page loads
+document.addEventListener('DOMContentLoaded', function() {
+  // Check immediately
+  checkPaymentStatus();
+  
+  // Then poll every 5 seconds
+  pollInterval = setInterval(checkPaymentStatus, 5000);
+});
+
+// Clear interval when page is about to unload
+window.addEventListener('beforeunload', function() {
+  if (pollInterval) {
+    clearInterval(pollInterval);
+  }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,249 @@
+
+{% extends 'base.html' %}
+{% block title %}My Profile | Smart Poultry{% endblock %}
+{% block content %}
+
+<section class="section-padding" style="background: var(--warm-white);">
+  <div class="container">
+    <!-- Profile Header -->
+    <div class="row mb-5">
+      <div class="col-12">
+        <div class="card-modern p-4">
+          <div class="d-flex align-items-center">
+            {% if session.user.picture %}
+            <img src="{{ session.user.picture }}" alt="Profile" class="rounded-circle me-4" style="width: 80px; height: 80px;">
+            {% else %}
+            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-4" style="width: 80px; height: 80px; background: var(--primary-color) !important;">
+              <i class="fas fa-user text-white fa-2x"></i>
+            </div>
+            {% endif %}
+            <div>
+              <h2 class="fw-bold mb-1" style="color: var(--primary-color);">{{ session.user.name }}</h2>
+              <p class="text-muted mb-0">{{ session.user.email }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Location Settings -->
+    <div class="row mb-5">
+      <div class="col-12">
+        <div class="card-modern p-4">
+          <h3 class="fw-bold mb-4" style="color: var(--primary-color);">
+            <i class="fas fa-map-marker-alt me-2"></i>Location Settings
+          </h3>
+          <p class="text-muted mb-4">Update your location to get personalized AI recommendations from nearby vendors.</p>
+          
+          <form id="location-form" method="POST" action="/update_location">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="city" class="form-label">City</label>
+                <input type="text" class="form-control" id="city" name="city" 
+                       placeholder="Enter your city" value="{{ user_data.city or '' }}">
+              </div>
+              <div class="col-md-6">
+                <label for="country" class="form-label">Country</label>
+                <input type="text" class="form-control" id="country" name="country" 
+                       placeholder="Enter your country" value="{{ user_data.country or '' }}">
+              </div>
+              <div class="col-md-6">
+                <label for="latitude" class="form-label">Latitude <small class="text-muted">(optional)</small></label>
+                <input type="number" step="any" class="form-control" id="latitude" name="latitude" 
+                       placeholder="e.g., -1.9441" value="{{ user_data.latitude or '' }}">
+              </div>
+              <div class="col-md-6">
+                <label for="longitude" class="form-label">Longitude <small class="text-muted">(optional)</small></label>
+                <input type="number" step="any" class="form-control" id="longitude" name="longitude" 
+                       placeholder="e.g., 30.0619" value="{{ user_data.longitude or '' }}">
+              </div>
+              <div class="col-12">
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save me-1"></i>Update Location
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary" onclick="getCurrentLocation()">
+                    <i class="fas fa-crosshairs me-1"></i>Use Current Location
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order History -->
+    <div class="row">
+      <div class="col-12">
+        <div class="card-modern p-4">
+          <h3 class="fw-bold mb-4" style="color: var(--primary-color);">
+            <i class="fas fa-receipt me-2"></i>Order History
+          </h3>
+          
+          {% if orders %}
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead style="background: var(--cream);">
+                <tr>
+                  <th>Order ID</th>
+                  <th>Product</th>
+                  <th>Quantity</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for order in orders %}
+                <tr>
+                  <td>#{{ order.id }}</td>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <img src="/static/images/{{ order.image }}" alt="{{ order.name }}" 
+                           class="rounded me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                      {{ order.name }}
+                    </div>
+                  </td>
+                  <td>{{ order.quantity }}</td>
+                  <td>UGX {{ "{:,.0f}".format(order.total_price) }}</td>
+                  <td>
+                    <span class="badge rounded-pill 
+                      {% if order.status == 'Confirmed' %}bg-info
+                      {% elif order.status == 'Processing' %}bg-warning
+                      {% elif order.status == 'Shipped' %}bg-primary
+                      {% elif order.status == 'Delivered' %}bg-success
+                      {% elif order.status == 'Cancelled' %}bg-danger
+                      {% endif %}">
+                      {{ order.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <a href="/order/{{ order.id }}" class="btn btn-sm btn-outline-modern">View</a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-5">
+            <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No orders yet</h4>
+            <p class="text-muted">Start shopping to see your orders here.</p>
+            <a href="/" class="btn btn-primary-modern">Start Shopping</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+<script>
+function getCurrentLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                document.getElementById('latitude').value = position.coords.latitude.toFixed(6);
+                document.getElementById('longitude').value = position.coords.longitude.toFixed(6);
+                
+                // Optionally reverse geocode to get city/country
+                reverseGeocode(position.coords.latitude, position.coords.longitude);
+                
+                showToast('Location detected successfully!', 'success');
+            },
+            function(error) {
+                let message = 'Error getting location: ';
+                switch(error.code) {
+                    case error.PERMISSION_DENIED:
+                        message += 'Permission denied';
+                        break;
+                    case error.POSITION_UNAVAILABLE:
+                        message += 'Position unavailable';
+                        break;
+                    case error.TIMEOUT:
+                        message += 'Request timeout';
+                        break;
+                    default:
+                        message += 'Unknown error';
+                        break;
+                }
+                showToast(message, 'error');
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            }
+        );
+    } else {
+        showToast('Geolocation is not supported by this browser', 'error');
+    }
+}
+
+async function reverseGeocode(lat, lon) {
+    try {
+        const response = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+        const data = await response.json();
+        
+        if (data.city) {
+            document.getElementById('city').value = data.city;
+        }
+        if (data.countryName) {
+            document.getElementById('country').value = data.countryName;
+        }
+    } catch (error) {
+        console.log('Could not reverse geocode location:', error);
+    }
+}
+
+function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `
+        <div class="d-flex align-items-center">
+            <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+            ${message}
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.remove();
+    }, 4000);
+}
+
+// Form validation
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('location-form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const latitude = document.getElementById('latitude').value;
+            const longitude = document.getElementById('longitude').value;
+            
+            if (latitude && longitude) {
+                const lat = parseFloat(latitude);
+                const lon = parseFloat(longitude);
+                
+                if (lat < -90 || lat > 90) {
+                    e.preventDefault();
+                    showToast('Latitude must be between -90 and 90 degrees', 'error');
+                    return;
+                }
+                
+                if (lon < -180 || lon > 180) {
+                    e.preventDefault();
+                    showToast('Longitude must be between -180 and 180 degrees', 'error');
+                    return;
+                }
+            }
+        });
+    }
+});
+</script>

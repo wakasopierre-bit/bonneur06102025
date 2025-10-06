@@ -1,0 +1,174 @@
+
+{% extends 'base.html' %}
+{% block title %}Super Admin Panel | Smart Poultry{% endblock %}
+{% block content %}
+
+<section class="section-padding" style="background: var(--warm-white);">
+  <div class="container">
+    <!-- Super Admin Header -->
+    <div class="row mb-5">
+      <div class="col-12">
+        <h1 class="display-4 fw-bold text-center" style="color: var(--primary-color);">
+          <i class="fas fa-crown me-3"></i>Super Admin Panel
+        </h1>
+        <p class="lead text-center text-muted">System-wide administration and user management</p>
+      </div>
+    </div>
+
+    <!-- System Statistics -->
+    <div class="row g-4 mb-5">
+      {% for role_stat in role_stats %}
+      <div class="col-md-3">
+        <div class="card-modern p-4 text-center">
+          <h3 class="fw-bold mb-2" style="color: var(--primary-color);">{{ role_stat.count }}</h3>
+          <p class="text-muted mb-0">{{ role_stat.role.replace('_', ' ').title() }}{{ 's' if role_stat.count != 1 else '' }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- User Management -->
+    <div class="card-modern p-0">
+      <div class="p-4 border-bottom">
+        <h3 class="fw-bold mb-0">
+          <i class="fas fa-users me-2"></i>All System Users
+        </h3>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead style="background: var(--primary-color); color: white;">
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Last Login</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+            <tr>
+              <td class="fw-bold">#{{ user.id }}</td>
+              <td>{{ user.name }}</td>
+              <td>{{ user.email }}</td>
+              <td>
+                <span class="badge 
+                  {% if user.role == 'super_admin' %}bg-danger
+                  {% elif user.role == 'admin' %}bg-primary
+                  {% elif user.role == 'manager' %}bg-info
+                  {% elif user.role == 'vendor' %}bg-warning
+                  {% elif user.role == 'staff' %}bg-secondary
+                  {% else %}bg-success
+                  {% endif %}">
+                  {{ user.role.replace('_', ' ').title() }}
+                </span>
+              </td>
+              <td>
+                {% if user.is_active %}
+                <span class="badge bg-success">Active</span>
+                {% else %}
+                <span class="badge bg-danger">Inactive</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if user.created_at %}
+                {{ user.created_at[:10] }}
+                {% else %}
+                N/A
+                {% endif %}
+              </td>
+              <td>
+                {% if user.last_login %}
+                {{ user.last_login[:10] }}
+                {% else %}
+                Never
+                {% endif %}
+              </td>
+              <td>
+                <div class="btn-group" role="group">
+                  <!-- Toggle Active Status -->
+                  <form method="post" action="/admin/users/{{ user.id }}/toggle_active" style="display: inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm 
+                      {% if user.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                      {% if user.is_active %}
+                      <i class="fas fa-pause"></i>
+                      {% else %}
+                      <i class="fas fa-play"></i>
+                      {% endif %}
+                    </button>
+                  </form>
+
+                  <!-- Change Role -->
+                  {% if user.id != session.user.user_id %}
+                  <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" 
+                            data-bs-toggle="dropdown">
+                      <i class="fas fa-user-cog"></i>
+                    </button>
+                    <ul class="dropdown-menu">
+                      {% for role_key, role_data in user_roles.items() %}
+                      {% if role_key != user.role %}
+                      <li>
+                        <form method="post" action="/admin/users/{{ user.id }}/change_role" style="display: inline;">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <input type="hidden" name="role" value="{{ role_key }}">
+                          <button type="submit" class="dropdown-item">
+                            Change to {{ role_key.replace('_', ' ').title() }}
+                          </button>
+                        </form>
+                      </li>
+                      {% endif %}
+                      {% endfor %}
+                    </ul>
+                  </div>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4 mt-4">
+      <div class="col-md-6">
+        <div class="card-modern p-4">
+          <h5 class="fw-bold mb-3">
+            <i class="fas fa-shield-alt me-2"></i>System Security
+          </h5>
+          <p class="text-muted mb-3">Monitor and manage system security settings</p>
+          <button class="btn btn-outline-primary" disabled>
+            <i class="fas fa-cog me-2"></i>Security Settings (Coming Soon)
+          </button>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card-modern p-4">
+          <h5 class="fw-bold mb-3">
+            <i class="fas fa-chart-bar me-2"></i>System Analytics
+          </h5>
+          <p class="text-muted mb-3">View detailed system usage and performance metrics</p>
+          <button class="btn btn-outline-primary" disabled>
+            <i class="fas fa-chart-line me-2"></i>View Analytics (Coming Soon)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back to Admin -->
+    <div class="text-center mt-5">
+      <a href="/admin" class="btn btn-primary-modern">
+        <i class="fas fa-arrow-left me-2"></i>Back to Admin Dashboard
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

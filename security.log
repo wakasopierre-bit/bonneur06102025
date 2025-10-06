@@ -1,0 +1,5 @@
+2025-08-26 13:56:01,913 - WARNING - Failed login attempt for vendor1@suppliers.com from 172.31.77.130
+2025-08-26 13:57:12,918 - WARNING - Failed login attempt for vendor1@suppliers.com from 172.31.77.130
+2025-08-26 13:57:49,423 - WARNING - Failed login attempt for vendor2@suppliers.com from 172.31.77.130
+2025-08-26 13:57:53,465 - WARNING - Failed login attempt for superadmin@smartpoultry.com from 172.31.77.130
+2025-08-26 13:57:56,978 - WARNING - Failed login attempt for superadmin@smartpoultry.com from 172.31.77.130

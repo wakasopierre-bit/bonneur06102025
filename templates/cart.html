@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% block title %}Shopping Cart | Smart Poultry{% endblock %}
+{% block content %}
+
+<section class="section-padding" style="background: var(--warm-white);">
+  <div class="container">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/" class="text-decoration-none" style="color: var(--accent-color);">Home</a></li>
+        <li class="breadcrumb-item active">Shopping Cart</li>
+      </ol>
+    </nav>
+
+    <div class="row">
+      <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <h1 class="display-5 fw-bold" style="color: var(--primary-color);">
+            <i class="fas fa-shopping-cart me-3"></i>Your Cart
+          </h1>
+          {% if products %}
+          <span class="badge rounded-pill px-3 py-2 fs-6" style="background: var(--accent-color);">
+            {{ products|length }} item{{ 's' if products|length != 1 else '' }}
+          </span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if products %}
+    <div class="row g-4">
+      <!-- Cart Items -->
+      <div class="col-lg-8">
+        <form action="/update_cart" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <div class="card-modern p-0">
+            {% for product in products %}
+            <div class="p-4 {% if not loop.last %}border-bottom{% endif %}">
+              <div class="row g-4 align-items-center">
+                <div class="col-md-2">
+                  <img src="/static/images/{{ product.image }}" alt="{{ product.name }}" 
+                       class="img-fluid rounded" style="width: 100%; height: 100px; object-fit: cover;">
+                </div>
+
+                <div class="col-md-4">
+                  <h5 class="fw-bold mb-2" style="color: var(--primary-color);">{{ product.name }}</h5>
+                  <p class="text-muted mb-2">{{ product.description[:80] }}...</p>
+                  <span class="badge rounded-pill px-2 py-1" style="background: var(--medium-gray); color: var(--text-dark);">
+                    {{ product.category.title() }}
+                  </span>
+                </div>
+
+                <div class="col-md-2">
+                  <p class="fw-bold mb-0 fs-5" style="color: var(--accent-color);">
+                    {{ "{:,.0f}".format(product.price) }} Rwf
+                  </p>
+                </div>
+
+                <div class="col-md-2">
+                  <div class="input-group" style="max-width: 120px;">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" 
+                            onclick="decreaseCartQuantity('{{ product.id }}')">
+                      <i class="fas fa-minus"></i>
+                    </button>
+                    <input type="number" id="quantity_{{ product.id }}" name="quantity_{{ product.id }}" 
+                           value="{{ product.quantity }}" min="1" max="{{ product.stock + product.quantity }}" 
+                           class="form-control form-control-sm text-center">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" 
+                            onclick="increaseCartQuantity('{{ product.id }}', {{ product.stock + product.quantity }})">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                  </div>
+                  <small class="text-muted mt-1 d-block">Stock: {{ product.stock + product.quantity }}</small>
+                </div>
+
+                <div class="col-md-2 text-end">
+                  <p class="fw-bold mb-2 fs-5" style="color: var(--primary-color);" id="subtotal_{{ product.id }}">
+                    {{ "{:,.0f}".format(product.subtotal) }} Rwf
+                  </p>
+                  <button type="button" class="btn btn-outline-danger btn-sm" 
+                          onclick="removeFromCart('{{ product.id }}')">
+                    <i class="fas fa-trash me-1"></i>Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+
+            <div class="p-4 d-flex justify-content-between">
+              <a href="/" class="btn btn-outline-modern">
+                <i class="fas fa-arrow-left me-2"></i>Continue Shopping
+              </a>
+              <button type="submit" class="btn btn-secondary">
+                <i class="fas fa-sync me-2"></i>Update Cart
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Cart Summary -->
+      <div class="col-lg-4">
+        <div class="card-modern p-4 sticky-top" style="top: 120px;">
+          <h4 class="fw-bold mb-4" style="color: var(--primary-color);">Order Summary</h4>
+
+          <div class="d-flex justify-content-between mb-3">
+            <span>Subtotal ({{ products|length }} items):</span>
+            <span class="fw-medium">{{ "{:,.0f}".format(total) }} Rwf</span>
+          </div>
+
+          <div class="d-flex justify-content-between mb-3">
+            <span>Delivery Fee:</span>
+            <span class="fw-medium text-success">FREE</span>
+          </div>
+
+          <hr class="my-3">
+
+          <div class="d-flex justify-content-between mb-4">
+            <span class="fw-bold fs-5">Total:</span>
+            <span class="fw-bold fs-4" style="color: var(--accent-color);">
+              {{ "{:,.0f}".format(total) }} Rwf
+            </span>
+          </div>
+
+          <div class="d-grid gap-3">
+            {% if session.user %}
+            <a href="/checkout" class="btn btn-primary-modern btn-lg">
+              <i class="fas fa-credit-card me-2"></i>Proceed to Checkout
+            </a>
+            {% else %}
+            <a href="/login" class="btn btn-primary-modern btn-lg">
+              <i class="fas fa-sign-in-alt me-2"></i>Login to Checkout
+            </a>
+            {% endif %}
+
+            <button class="btn btn-outline-modern">
+              <i class="fab fa-whatsapp me-2"></i>Order via WhatsApp
+            </button>
+          </div>
+
+          <!-- Trust Badges -->
+          <div class="mt-4 pt-3" style="border-top: 1px solid var(--cream);">
+            <div class="row g-2 text-center">
+              <div class="col-4">
+                <i class="fas fa-shield-alt text-success mb-1"></i>
+                <small class="d-block text-muted">Secure Payment</small>
+              </div>
+              <div class="col-4">
+                <i class="fas fa-truck text-success mb-1"></i>
+                <small class="d-block text-muted">Fast Delivery</small>
+              </div>
+              <div class="col-4">
+                <i class="fas fa-undo text-success mb-1"></i>
+                <small class="d-block text-muted">30-Day Return</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <!-- Empty Cart -->
+    <div class="text-center py-5">
+      <div class="card-modern p-5" style="max-width: 600px; margin: 0 auto;">
+        <i class="fas fa-shopping-cart fa-4x text-muted mb-4"></i>
+        <h3 class="fw-bold mb-3" style="color: var(--primary-color);">Your Cart is Empty</h3>
+        <p class="text-muted mb-4">Looks like you haven't added any items to your cart yet. Browse our products and find something you like!</p>
+
+        <div class="d-flex gap-3 justify-content-center">
+          <a href="/" class="btn btn-primary-modern btn-lg">
+            <i class="fas fa-shopping-bag me-2"></i>Start Shopping
+          </a>
+          <a href="#" class="btn btn-outline-modern btn-lg">
+            <i class="fas fa-star me-2"></i>View Bestsellers
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+function increaseCartQuantity(productId, maxStock) {
+  const quantityInput = document.getElementById('quantity_' + productId);
+  const currentValue = parseInt(quantityInput.value);
+  if (currentValue < maxStock) {
+    quantityInput.value = currentValue + 1;
+    updateSubtotal(productId);
+  }
+}
+
+function decreaseCartQuantity(productId) {
+  const quantityInput = document.getElementById('quantity_' + productId);
+  const currentValue = parseInt(quantityInput.value);
+  if (currentValue > 1) {
+    quantityInput.value = currentValue - 1;
+    updateSubtotal(productId);
+  }
+}
+
+function updateSubtotal(productId) {
+  // This would update the subtotal in real-time
+  // For now, we'll rely on the form submission to update the cart
+}
+
+function removeFromCart(productId) {
+  if (confirm('Are you sure you want to remove this item from your cart?')) {
+    const quantityInput = document.getElementById('quantity_' + productId);
+    quantityInput.value = 0;
+    quantityInput.form.submit();
+  }
+}
+</script>
+
+{% endblock %}

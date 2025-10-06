@@ -1,0 +1,93 @@
+
+{% extends 'base.html' %}
+{% block title %}Security Features | Smart Poultry{% endblock %}
+{% block content %}
+
+<div class="container my-5">
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <div class="card-modern p-5">
+        <h1 class="text-center mb-4" style="color: var(--primary-color);">
+          <i class="fas fa-shield-alt me-3"></i>Security Features
+        </h1>
+        
+        <div class="row">
+          <div class="col-md-6 mb-4">
+            <div class="feature-card p-4">
+              <h4><i class="fas fa-lock text-success me-2"></i>Password Security</h4>
+              <ul class="list-unstyled">
+                <li><i class="fas fa-check text-success me-2"></i>Strong password requirements</li>
+                <li><i class="fas fa-check text-success me-2"></i>Password hashing with salt</li>
+                <li><i class="fas fa-check text-success me-2"></i>Password reset functionality</li>
+              </ul>
+            </div>
+          </div>
+          
+          <div class="col-md-6 mb-4">
+            <div class="feature-card p-4">
+              <h4><i class="fas fa-user-shield text-info me-2"></i>Access Control</h4>
+              <ul class="list-unstyled">
+                <li><i class="fas fa-check text-success me-2"></i>Role-based permissions</li>
+                <li><i class="fas fa-check text-success me-2"></i>Session management</li>
+                <li><i class="fas fa-check text-success me-2"></i>Account deactivation</li>
+              </ul>
+            </div>
+          </div>
+          
+          <div class="col-md-6 mb-4">
+            <div class="feature-card p-4">
+              <h4><i class="fas fa-envelope-open-text text-warning me-2"></i>Email Security</h4>
+              <ul class="list-unstyled">
+                <li><i class="fas fa-check text-success me-2"></i>Email verification</li>
+                <li><i class="fas fa-check text-success me-2"></i>Secure password reset</li>
+                <li><i class="fas fa-check text-success me-2"></i>Notification emails</li>
+              </ul>
+            </div>
+          </div>
+          
+          <div class="col-md-6 mb-4">
+            <div class="feature-card p-4">
+              <h4><i class="fas fa-ban text-danger me-2"></i>Attack Prevention</h4>
+              <ul class="list-unstyled">
+                <li><i class="fas fa-check text-success me-2"></i>Rate limiting</li>
+                <li><i class="fas fa-check text-success me-2"></i>CSRF protection</li>
+                <li><i class="fas fa-check text-success me-2"></i>XSS prevention</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <div class="alert alert-info mt-4">
+          <h5><i class="fas fa-info-circle me-2"></i>Security Best Practices</h5>
+          <ul class="mb-0">
+            <li>Use strong, unique passwords</li>
+            <li>Verify your email address</li>
+            <li>Log out when finished</li>
+            <li>Don't share account credentials</li>
+            <li>Report suspicious activities</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.feature-card {
+  border: 1px solid var(--medium-gray);
+  border-radius: 8px;
+  background: var(--warm-white);
+  height: 100%;
+}
+
+.feature-card h4 {
+  color: var(--primary-color);
+  margin-bottom: 1rem;
+}
+
+.feature-card ul li {
+  margin-bottom: 0.5rem;
+}
+</style>
+
+{% endblock %}
